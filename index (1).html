@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My routine</title>
+<style>
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: #0E141B;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 16px;
+  }
+</style>
+</head>
+<body>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@500;600&family=Inter:wght@400;500&display=swap');
+
+.rb-root {
+  --ink: #16202B;
+  --ink-2: #1E2C3A;
+  --paper: #F4F1E9;
+  --amber: #E8A33D;
+  --amber-dim: #B97E24;
+  --line-1: #E8A33D;
+  --line-2: #6FA98B;
+  --line-3: #8AA1B1;
+  --line-4: #C97B63;
+  font-family: 'Inter', sans-serif;
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 16px;
+  padding: 28px 24px 32px;
+  max-width: 720px;
+  margin: 0 auto;
+}
+.rb-root * { box-sizing: border-box; }
+.rb-eyebrow {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  color: var(--amber);
+  text-transform: uppercase;
+}
+.rb-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: 26px;
+  margin: 4px 0 20px;
+  letter-spacing: -0.01em;
+}
+.rb-lines {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+.rb-line-btn {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  background: transparent;
+  border: 1px solid rgba(244,241,233,0.18);
+  color: rgba(244,241,233,0.6);
+  padding: 8px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  transition: border-color 0.15s, color 0.15s;
+}
+.rb-line-btn:hover { border-color: rgba(244,241,233,0.4); color: var(--paper); }
+.rb-line-btn.active {
+  border-color: var(--dot);
+  color: var(--paper);
+  background: rgba(244,241,233,0.06);
+}
+.rb-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--dot); flex-shrink: 0; }
+.rb-sub {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  color: rgba(244,241,233,0.45);
+  margin-bottom: 20px;
+}
+.rb-board {
+  border-top: 1px solid rgba(244,241,233,0.14);
+}
+.rb-stop {
+  display: flex;
+  gap: 10px;
+  padding: 14px 0;
+  border-bottom: 1px solid rgba(244,241,233,0.1);
+  align-items: flex-start;
+  position: relative;
+  transition: opacity 0.15s;
+}
+.rb-stop.dragging { opacity: 0.35; }
+.rb-stop.drag-over { border-top: 2px solid var(--amber); }
+.rb-handle {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 13px;
+  color: rgba(244,241,233,0.28);
+  cursor: grab;
+  padding: 3px 2px 0 0;
+  flex-shrink: 0;
+  letter-spacing: -2px;
+  user-select: none;
+}
+.rb-handle:hover { color: rgba(244,241,233,0.55); }
+.rb-time-input {
+  width: 60px;
+  padding: 4px 6px;
+  margin-top: 0;
+  text-align: left;
+  background: rgba(244,241,233,0.06);
+  border: 1px solid rgba(244,241,233,0.16);
+  border-radius: 6px;
+  outline: none;
+}
+.rb-time-input:focus { border-color: var(--amber); color: var(--paper); }
+.rb-time-input::placeholder { color: rgba(244,241,233,0.25); }
+.rb-stop.fixed::before {
+  content: '';
+  position: absolute;
+  left: -24px;
+  top: 20px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--amber);
+}
+.rb-time {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  color: rgba(244,241,233,0.4);
+  width: 68px;
+  flex-shrink: 0;
+  padding-top: 3px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.rb-body { flex: 1; min-width: 0; }
+.rb-row-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+  flex-wrap: wrap;
+}
+.rb-stop-title {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 500;
+  font-size: 15px;
+}
+.rb-badge {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(232,163,61,0.16);
+  color: var(--amber);
+  border: 1px solid rgba(232,163,61,0.35);
+}
+.rb-select, .rb-text {
+  font-family: 'Inter', sans-serif;
+  font-size: 13px;
+  background: rgba(244,241,233,0.06);
+  border: 1px solid rgba(244,241,233,0.16);
+  color: var(--paper);
+  border-radius: 7px;
+  padding: 6px 9px;
+  margin-top: 4px;
+  outline: none;
+}
+.rb-select:focus, .rb-text:focus { border-color: var(--amber); }
+.rb-text { width: 100%; }
+.rb-hint {
+  font-size: 12px;
+  color: rgba(244,241,233,0.4);
+  margin-top: 5px;
+  line-height: 1.5;
+}
+.rb-flex-row { display: flex; gap: 8px; align-items: center; }
+.rb-del {
+  background: transparent;
+  border: none;
+  color: rgba(244,241,233,0.35);
+  cursor: pointer;
+  font-size: 16px;
+  line-height: 1;
+  padding: 4px;
+  flex-shrink: 0;
+}
+.rb-del:hover { color: #E24B4A; }
+.rb-stop.quiet .rb-badge { background: rgba(138,161,177,0.16); color: var(--line-3); border-color: rgba(138,161,177,0.35); }
+.rb-stop.quiet::before { background: var(--line-3) !important; }
+.rb-add {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  background: transparent;
+  border: 1px dashed rgba(244,241,233,0.25);
+  color: rgba(244,241,233,0.6);
+  padding: 10px;
+  width: 100%;
+  border-radius: 8px;
+  cursor: pointer;
+  margin-top: 14px;
+}
+.rb-add:hover { border-color: var(--amber); color: var(--amber); }
+.rb-footer {
+  margin-top: 22px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.rb-legend {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  color: rgba(244,241,233,0.4);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.rb-reset {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 11px;
+  background: transparent;
+  border: none;
+  color: rgba(244,241,233,0.4);
+  cursor: pointer;
+  text-decoration: underline;
+}
+.rb-reset:hover { color: var(--paper); }
+.rb-saved {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  color: rgba(244,241,233,0.3);
+  height: 14px;
+}
+@media (max-width: 480px) {
+  .rb-time { width: 52px; font-size: 11px; }
+  .rb-title { font-size: 21px; }
+}
+</style>
+
+<div class="rb-root">
+  <div class="rb-eyebrow">daily line · departure board</div>
+  <div class="rb-title">Your routine, on schedule</div>
+
+  <div class="rb-lines" id="rb-lines"></div>
+  <div class="rb-sub" id="rb-sub"></div>
+
+  <div class="rb-board" id="rb-board"></div>
+  <button class="rb-add" id="rb-add">+ add a stop</button>
+
+  <div class="rb-footer">
+    <div class="rb-legend"><span class="rb-dot" style="background:var(--amber)"></span> fixed anchor · drag ⋮⋮ to reorder</div>
+    <button class="rb-reset" id="rb-reset">reset this line</button>
+  </div>
+  <div class="rb-saved" id="rb-saved"></div>
+</div>
+
+<script>
+(function() {
+  const ROOT = document.querySelector('.rb-root');
+
+  const DEFAULTS = {
+    work: {
+      label: 'Work days', short: 'Sun · Tue · Thu', dot: '#E8A33D',
+      stops: [
+        { id: 'wake', time: '7:00', title: 'Wake up', type: 'flex' },
+        { id: 'med-am', time: 'AM', title: 'Morning meditation', type: 'flex' },
+        { id: 'bus-out', time: 'bus', title: 'Bus to work', sub: '1h15 · today\'s episode', type: 'podcast', activity: 'bus' },
+        { id: 'bus-back', time: 'bus', title: 'Bus home', sub: '1h15 · free, episode already used', type: 'flex' },
+        { id: 'lunch', time: 'home', title: 'Lunch', sub: 'right when you get back from work', type: 'read', tier: 'auto' },
+        { id: 'study', time: 'evening', title: 'Study block', sub: 'any time before sleep', type: 'return', mode: 'study' },
+        { id: 'quiet', time: '-1hr', title: 'Nothing scheduled', sub: 'the hour before sleep stays empty', type: 'quiet' },
+        { id: 'med-pm', time: 'night', title: 'Nightly meditation', type: 'flex' }
+      ]
+    },
+    offHigh: {
+      label: 'Off day — high energy', short: 'feeling sharp, motivated', dot: '#6FA98B',
+      stops: [
+        { id: 'chore', time: 'AM', title: "Today's episode", sub: 'paired with sudoku', type: 'podcast', activity: 'sudoku' },
+        { id: 'lunch', time: 'lunch', title: 'Lunch', sub: 'reading follows right after', type: 'read', tier: 'high' },
+        { id: 'study', time: 'evening', title: 'Study block', sub: 'any time before sleep', type: 'return', mode: 'study' },
+        { id: 'quiet', time: '-1hr', title: 'Nothing scheduled', sub: 'the hour before sleep stays empty', type: 'quiet' },
+        { id: 'med-pm', time: 'night', title: 'Nightly meditation', type: 'flex' }
+      ]
+    },
+    offLow: {
+      label: 'Off day — low energy', short: 'drained, scattered', dot: '#8AA1B1',
+      stops: [
+        { id: 'lunch', time: 'lunch', title: 'Lunch', sub: 'reading follows right after, light book', type: 'read', tier: 'low' },
+        { id: 'study', time: 'evening', title: 'Study (shrink if needed)', sub: '10–15 min is fine, any time before sleep', type: 'return', mode: 'study' },
+        { id: 'color', time: 'any', title: "Today's episode", sub: 'paired with sudoku', type: 'podcast', activity: 'sudoku' },
+        { id: 'quiet', time: '-1hr', title: 'Nothing scheduled', sub: 'the hour before sleep stays empty', type: 'quiet' },
+        { id: 'med-pm', time: 'night', title: 'Nightly meditation', type: 'flex' }
+      ]
+    },
+    workshop: {
+      label: 'Workshop days', short: 'whenever one comes up', dot: '#C97B63',
+      stops: [
+        { id: 'travel', time: 'commute', title: "Today's episode", sub: 'to and from the workshop', type: 'podcast', activity: 'bus' },
+        { id: 'workshop', time: 'session', title: 'Workshop', sub: 'counts as study for the day', type: 'return', mode: 'workshop' },
+        { id: 'lunch', time: 'home', title: 'Lunch', sub: 'right when you get back', type: 'read', tier: 'auto' },
+        { id: 'quiet', time: '-1hr', title: 'Nothing scheduled', sub: 'the hour before sleep stays empty', type: 'quiet' },
+        { id: 'med-pm', time: 'night', title: 'Nightly meditation', type: 'flex' }
+      ]
+    }
+  };
+
+  const ACTIVITY_OPTS = [
+    { v: 'bus', l: 'bus / public transport' },
+    { v: 'coloring', l: 'coloring' },
+    { v: 'sudoku', l: 'sudoku' },
+    { v: 'laundry', l: 'folding laundry' }
+  ];
+  const TIER_OPTS = [
+    { v: 'auto', l: 'match my mood today' },
+    { v: 'high', l: 'high energy — dense read' },
+    { v: 'mid', l: 'medium — general fiction' },
+    { v: 'low', l: 'low energy — light read' }
+  ];
+  const MODE_OPTS = [
+    { v: 'study', l: 'study block' },
+    { v: 'workshop', l: 'workshop' }
+  ];
+  const TIER_HINT = {
+    auto: 'Grab whichever of your 3 in-progress books matches how you feel right now.',
+    high: 'Nonfiction, work-related, or something dense — you have the focus for it.',
+    mid: 'General fiction or memoir — steady, not too heavy.',
+    low: 'Light fiction, short stories, or a graphic novel — no pressure.'
+  };
+
+  let state = null;
+  let activeKey = 'work';
+  let draggedId = null;
+
+  function uid() { return 's' + Math.random().toString(36).slice(2, 9); }
+
+  async function load() {
+    try {
+      const raw = localStorage.getItem('routine-board-v3');
+      if (!raw) throw new Error('no saved data');
+      state = JSON.parse(raw);
+    } catch (e) {
+      state = JSON.parse(JSON.stringify(DEFAULTS));
+    }
+    render();
+  }
+
+  async function save() {
+    const savedEl = ROOT.querySelector('#rb-saved');
+    try {
+      localStorage.setItem('routine-board-v3', JSON.stringify(state));
+      savedEl.textContent = 'saved';
+      setTimeout(() => { if (savedEl.textContent === 'saved') savedEl.textContent = ''; }, 1500);
+    } catch (e) {
+      savedEl.textContent = 'could not save — changes are local to this view';
+    }
+  }
+
+  function renderLines() {
+    const wrap = ROOT.querySelector('#rb-lines');
+    wrap.innerHTML = '';
+    Object.keys(state).forEach(key => {
+      const r = state[key];
+      const btn = document.createElement('button');
+      btn.className = 'rb-line-btn' + (key === activeKey ? ' active' : '');
+      btn.style.setProperty('--dot', r.dot);
+      btn.innerHTML = '<span class="rb-dot"></span>' + r.label;
+      btn.onclick = () => { activeKey = key; render(); };
+      wrap.appendChild(btn);
+    });
+    ROOT.querySelector('#rb-sub').textContent = state[activeKey].short;
+  }
+
+  function stopRow(stop) {
+    const row = document.createElement('div');
+    row.className = 'rb-stop' + (stop.type !== 'flex' ? ' fixed' : '') + (stop.type === 'quiet' ? ' quiet' : '');
+    row.draggable = true;
+    row.dataset.id = stop.id;
+
+    row.addEventListener('dragstart', (e) => {
+      draggedId = stop.id;
+      row.classList.add('dragging');
+      e.dataTransfer.effectAllowed = 'move';
+    });
+    row.addEventListener('dragend', () => {
+      row.classList.remove('dragging');
+      draggedId = null;
+      ROOT.querySelectorAll('.rb-stop').forEach(r => r.classList.remove('drag-over'));
+    });
+    row.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      if (stop.id === draggedId) return;
+      row.classList.add('drag-over');
+    });
+    row.addEventListener('dragleave', () => row.classList.remove('drag-over'));
+    row.addEventListener('drop', (e) => {
+      e.preventDefault();
+      row.classList.remove('drag-over');
+      if (!draggedId || draggedId === stop.id) return;
+      const list = state[activeKey].stops;
+      const fromIdx = list.findIndex(s => s.id === draggedId);
+      const toIdx = list.findIndex(s => s.id === stop.id);
+      if (fromIdx === -1 || toIdx === -1) return;
+      const [moved] = list.splice(fromIdx, 1);
+      list.splice(toIdx, 0, moved);
+      render(); save();
+    });
+
+    const handle = document.createElement('div');
+    handle.className = 'rb-handle';
+    handle.setAttribute('aria-hidden', 'true');
+    handle.textContent = '\u22ee\u22ee';
+    row.appendChild(handle);
+
+    const time = document.createElement('input');
+    time.className = 'rb-time rb-time-input';
+    time.value = stop.time || '';
+    time.placeholder = '--:--';
+    time.onchange = (e) => { stop.time = e.target.value; save(); };
+    row.appendChild(time);
+
+    const body = document.createElement('div');
+    body.className = 'rb-body';
+
+    const top = document.createElement('div');
+    top.className = 'rb-row-top';
+    const title = document.createElement('div');
+    title.className = 'rb-stop-title';
+    title.textContent = stop.title;
+    top.appendChild(title);
+    if (stop.type !== 'flex') {
+      const badge = document.createElement('span');
+      badge.className = 'rb-badge';
+      badge.textContent = stop.type === 'quiet' ? 'protected' : 'fixed';
+      top.appendChild(badge);
+    }
+    body.appendChild(top);
+
+    if (stop.sub) {
+      const sub = document.createElement('div');
+      sub.className = 'rb-hint';
+      sub.textContent = stop.sub;
+      body.appendChild(sub);
+    }
+
+    if (stop.type === 'podcast') {
+      const sel = document.createElement('select');
+      sel.className = 'rb-select';
+      ACTIVITY_OPTS.forEach(o => {
+        const opt = document.createElement('option');
+        opt.value = o.v; opt.textContent = o.l;
+        if (o.v === stop.activity) opt.selected = true;
+        sel.appendChild(opt);
+      });
+      sel.onchange = (e) => { stop.activity = e.target.value; save(); };
+      body.appendChild(sel);
+      const hint = document.createElement('div');
+      hint.className = 'rb-hint';
+      hint.textContent = "One episode a day, ridden across this activity.";
+      body.appendChild(hint);
+    } else if (stop.type === 'read') {
+      const arrow = document.createElement('div');
+      arrow.className = 'rb-hint';
+      arrow.style.color = 'var(--amber)';
+      arrow.textContent = '\u2193 then read 10 pages';
+      body.appendChild(arrow);
+      const sel = document.createElement('select');
+      sel.className = 'rb-select';
+      TIER_OPTS.forEach(o => {
+        const opt = document.createElement('option');
+        opt.value = o.v; opt.textContent = o.l;
+        if (o.v === stop.tier) opt.selected = true;
+        sel.appendChild(opt);
+      });
+      sel.onchange = (e) => { stop.tier = e.target.value; render(); save(); };
+      body.appendChild(sel);
+      const hint = document.createElement('div');
+      hint.className = 'rb-hint';
+      hint.textContent = TIER_HINT[stop.tier] || TIER_HINT.auto;
+      body.appendChild(hint);
+    } else if (stop.type === 'return') {
+      const sel = document.createElement('select');
+      sel.className = 'rb-select';
+      MODE_OPTS.forEach(o => {
+        const opt = document.createElement('option');
+        opt.value = o.v; opt.textContent = o.l;
+        if (o.v === stop.mode) opt.selected = true;
+        sel.appendChild(opt);
+      });
+      sel.onchange = (e) => { stop.mode = e.target.value; save(); };
+      body.appendChild(sel);
+    } else if (stop.type === 'quiet') {
+      // no controls — protected empty slot, nothing to configure
+    } else {
+      const editRow = document.createElement('div');
+      editRow.className = 'rb-flex-row';
+      const input = document.createElement('input');
+      input.className = 'rb-text';
+      input.value = stop.title;
+      input.onchange = (e) => { stop.title = e.target.value; save(); };
+      const del = document.createElement('button');
+      del.className = 'rb-del';
+      del.setAttribute('aria-label', 'remove stop');
+      del.textContent = '\u2715';
+      del.onclick = () => {
+        state[activeKey].stops = state[activeKey].stops.filter(s => s.id !== stop.id);
+        render(); save();
+      };
+      editRow.appendChild(input);
+      editRow.appendChild(del);
+      body.replaceChild(editRow, top);
+    }
+
+    row.appendChild(body);
+    return row;
+  }
+
+  function render() {
+    renderLines();
+    const board = ROOT.querySelector('#rb-board');
+    board.innerHTML = '';
+    state[activeKey].stops.forEach(stop => board.appendChild(stopRow(stop)));
+  }
+
+  ROOT.querySelector('#rb-add').onclick = () => {
+    state[activeKey].stops.push({ id: uid(), time: '', title: 'New activity', type: 'flex' });
+    render(); save();
+  };
+
+  ROOT.querySelector('#rb-reset').onclick = () => {
+    state[activeKey] = JSON.parse(JSON.stringify(DEFAULTS[activeKey]));
+    render(); save();
+  };
+
+  load();
+})();
+</script>
+</body>
+</html>
